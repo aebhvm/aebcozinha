@@ -1595,6 +1595,47 @@ button:disabled {
   position: relative;
 }
 
+.order-product-control {
+  position: relative;
+}
+
+.order-product-control input {
+  min-height: 44px;
+  height: 44px;
+  padding-right: 48px;
+}
+
+.order-product-toggle {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  min-height: 0;
+  padding: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 0 7px 7px 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.product-suggestion.order-product-option-active {
+  background: #edf8f1;
+  color: var(--green);
+}
+
+.order-product-picker .product-suggestion {
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+
+.order-product-picker .product-suggestion span {
+  min-width: 0;
+  text-align: left;
+}
+
+.order-product-picker .product-suggestion small {
+  white-space: normal;
+}
+
 .product-suggestions {
   position: absolute;
   z-index: 10;

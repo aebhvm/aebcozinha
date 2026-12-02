@@ -42,6 +42,7 @@ import {
   useParams,
 } from 'react-router-dom'
 import { webmFixDuration } from 'webm-fix-duration'
+import { OrderProductPicker } from './components/OrderProductPicker'
 import { api, clearSession, getSession, saveSession } from './api'
 import { currentMenuDay, menuDays, type MenuDay } from './menuData'
 import './App.css'
@@ -4308,22 +4309,16 @@ function WorkerOrdersPage({ session, onLogout }: { session: Session; onLogout: (
             </div>
 
             <div className="order-form-row">
-              <label htmlFor="order-product-select">
+              <label htmlFor="order-product-search">
                 Produto
-                <input
-                  type="search"
+                <OrderProductPicker
                   value={productSearch}
-                  onChange={(event) => searchProduct(event.target.value)}
-                  placeholder="Digite para pesquisar"
-                  aria-label="Pesquisar produto"
-                  autoComplete="off"
+                  selectedId={selectedProductId}
+                  products={visibleProducts}
+                  matches={matchingProducts}
+                  onSearch={searchProduct}
+                  onSelect={(product) => { setSelectedProductId(String(product.id)); setProductSearch(product.name) }}
                 />
-                <select id="order-product-select" aria-label="Produto" value={selectedProductId} onChange={(event) => setSelectedProductId(event.target.value)}>
-                  <option value="">{matchingProducts.length === 0 ? 'Nenhum produto encontrado' : 'Selecione um produto'}</option>
-                  {matchingProducts.map((product) => (
-                    <option key={product.id} value={product.id}>{product.name} — {product.unit}</option>
-                  ))}
-                </select>
               </label>
               <label>
                 Quantidade
