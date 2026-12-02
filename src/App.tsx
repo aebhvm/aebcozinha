@@ -4182,12 +4182,17 @@ function MenuPage({ session, onLogout, canManage = false }: { session: Session; 
     </Shell>
   )
 }
+function normalizeProductQuery(value: string) {
+  return value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR')
+}
+
 function WorkerOrdersPage({ session, onLogout }: { session: Session; onLogout: () => void }) {
   const [products, setProducts] = useState<Product[]>([])
   const [categories, setCategories] = useState<StockCategory[]>([])
   const [orders, setOrders] = useState<StockOrder[]>([])
   const [category, setCategory] = useState<'todas' | ProductCategory>('todas')
   const [selectedProductId, setSelectedProductId] = useState('')
+  const [productSearch, setProductSearch] = useState('')
   const [quantity, setQuantity] = useState('')
   const [items, setItems] = useState<Array<{ product_id: number; quantity: string }>>([])
   const [notes, setNotes] = useState('')
@@ -4217,6 +4222,18 @@ function WorkerOrdersPage({ session, onLogout }: { session: Session; onLogout: (
     [products, category],
   )
 
+  const matchingProducts = useMemo(() => {
+    const query = normalizeProductQuery(productSearch)
+    return query ? visibleProducts.filter((product) => normalizeProductQuery(product.name).includes(query)) : visibleProducts
+  }, [visibleProducts, productSearch])
+
+  function searchProduct(value: string) {
+    setProductSearch(value)
+    const query = normalizeProductQuery(value)
+    const exactMatches = visibleProducts.filter((product) => normalizeProductQuery(product.name) === query)
+    setSelectedProductId(exactMatches.length === 1 ? String(exactMatches[0].id) : '')
+  }
+
   function productById(id: number) {
     return products.find((product) => product.id === id)
   }
@@ -4230,6 +4247,7 @@ function WorkerOrdersPage({ session, onLogout }: { session: Session; onLogout: (
       return [...withoutSameProduct, { product_id: productId, quantity: trimmedQuantity }]
     })
     setSelectedProductId('')
+    setProductSearch('')
     setQuantity('')
   }
 
@@ -4283,18 +4301,26 @@ function WorkerOrdersPage({ session, onLogout }: { session: Session; onLogout: (
             </label>
 
             <div className="segmented-control" aria-label="Filtrar produtos">
-              <button type="button" className={category === 'todas' ? 'active' : ''} onClick={() => { setCategory('todas'); setSelectedProductId('') }}>Todos</button>
+              <button type="button" className={category === 'todas' ? 'active' : ''} onClick={() => { setCategory('todas'); setSelectedProductId(''); setProductSearch('') }}>Todos</button>
               {categories.map((item) => (
-                <button type="button" key={item.id} className={category === item.name ? 'active' : ''} onClick={() => { setCategory(item.name); setSelectedProductId('') }}>{item.name}</button>
+                <button type="button" key={item.id} className={category === item.name ? 'active' : ''} onClick={() => { setCategory(item.name); setSelectedProductId(''); setProductSearch('') }}>{item.name}</button>
               ))}
             </div>
 
             <div className="order-form-row">
-              <label>
+              <label htmlFor="order-product-select">
                 Produto
-                <select value={selectedProductId} onChange={(event) => setSelectedProductId(event.target.value)}>
-                  <option value="">Selecione um produto</option>
-                  {visibleProducts.map((product) => (
+                <input
+                  type="search"
+                  value={productSearch}
+                  onChange={(event) => searchProduct(event.target.value)}
+                  placeholder="Digite para pesquisar"
+                  aria-label="Pesquisar produto"
+                  autoComplete="off"
+                />
+                <select id="order-product-select" aria-label="Produto" value={selectedProductId} onChange={(event) => setSelectedProductId(event.target.value)}>
+                  <option value="">{matchingProducts.length === 0 ? 'Nenhum produto encontrado' : 'Selecione um produto'}</option>
+                  {matchingProducts.map((product) => (
                     <option key={product.id} value={product.id}>{product.name} — {product.unit}</option>
                   ))}
                 </select>
